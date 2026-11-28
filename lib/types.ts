@@ -50,6 +50,7 @@ export interface MeetingBrief {
   purpose: string; agenda: string[]; attendees: AttendeeProfile[];
   relatedThreads: { threadId: string; subject: string; gist: string }[];
   talkingPoints: string[]; openItems: string[]; generatedAt: string;
+  eventKey?: string; // prep cache key: fingerprint of the event content the brief was built from
 }
 export interface Digest {
   generatedAt: string; headline: string;
