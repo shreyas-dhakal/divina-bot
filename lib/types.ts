@@ -37,6 +37,7 @@ export interface TriageItem {
   draftReply?: string; proposal?: MeetingProposal;
   status: "pending" | "approved" | "dismissed" | "failed";
   handledAt?: string; error?: string; triagedAt: string;
+  approval?: { eventId?: string; replyId?: string };
 }
 
 export interface WebFinding { title: string; url: string; snippet: string }

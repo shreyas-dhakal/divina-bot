@@ -25,9 +25,10 @@ export async function getState(): Promise<State> {
 
 let chain: Promise<unknown> = Promise.resolve();
 /** Serialized read-modify-write so concurrent routes don't clobber each other. */
-export function patchState(p: Partial<State>): Promise<State> {
+export function patchState(p: Partial<State> | ((state: State) => Partial<State>)): Promise<State> {
   const run = chain.then(async () => {
-    const next = { ...(await getState()), ...p };
+    const state = await getState();
+    const next = { ...state, ...(typeof p === "function" ? p(state) : p) };
     await fs.mkdir(path.dirname(FILE), { recursive: true });
     await fs.writeFile(FILE, JSON.stringify(next, null, 2), { mode: 0o600 });
     return next;
