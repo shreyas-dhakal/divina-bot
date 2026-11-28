@@ -49,30 +49,30 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(0.985 0.012 80);
+  --foreground: oklch(0.27 0.03 40);
+  --card: oklch(0.995 0.006 80);
+  --card-foreground: oklch(0.27 0.03 40);
+  --popover: oklch(0.995 0.006 80);
+  --popover-foreground: oklch(0.27 0.03 40);
+  --primary: oklch(0.68 0.15 25);
+  --primary-foreground: oklch(0.99 0.01 80);
+  --secondary: oklch(0.95 0.03 75);
+  --secondary-foreground: oklch(0.35 0.04 40);
+  --muted: oklch(0.955 0.02 75);
+  --muted-foreground: oklch(0.52 0.03 50);
+  --accent: oklch(0.94 0.04 60);
+  --accent-foreground: oklch(0.35 0.05 40);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.91 0.025 70);
+  --input: oklch(0.91 0.025 70);
+  --ring: oklch(0.74 0.12 30);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.875rem;
+  --radius: 1rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -84,24 +84,24 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.2 0.02 40);
+  --foreground: oklch(0.95 0.015 80);
+  --card: oklch(0.25 0.025 40);
+  --card-foreground: oklch(0.95 0.015 80);
+  --popover: oklch(0.25 0.025 40);
+  --popover-foreground: oklch(0.95 0.015 80);
+  --primary: oklch(0.74 0.13 28);
+  --primary-foreground: oklch(0.2 0.02 40);
+  --secondary: oklch(0.3 0.03 40);
+  --secondary-foreground: oklch(0.95 0.015 80);
+  --muted: oklch(0.3 0.03 40);
+  --muted-foreground: oklch(0.74 0.03 70);
+  --accent: oklch(0.33 0.04 40);
+  --accent-foreground: oklch(0.95 0.015 80);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: oklch(0.6 0.1 30);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -130,4 +130,69 @@
   html {
     @apply font-sans;
   }
+}
+
+/* ---- Divina mascot tokens (additive) ---- */
+:root {
+  --divina-body: oklch(0.9 0.07 55);
+  --divina-body-shade: oklch(0.84 0.09 50);
+  --divina-ink: oklch(0.32 0.05 30);
+  --divina-eye-white: oklch(0.99 0.01 80);
+  --divina-blush: oklch(0.8 0.12 15);
+  --divina-accent: oklch(0.78 0.13 350);
+  --divina-shadow: oklch(0.3 0.03 40 / 12%);
+  --divina-shadow-soft: 0 4px 16px oklch(0.4 0.06 40 / 14%);
+  --divina-shadow-card: 0 2px 8px oklch(0.4 0.06 40 / 8%), 0 12px 32px oklch(0.4 0.06 40 / 10%);
+}
+.dark {
+  --divina-body: oklch(0.82 0.08 55);
+  --divina-body-shade: oklch(0.74 0.1 50);
+  --divina-ink: oklch(0.25 0.04 30);
+  --divina-eye-white: oklch(0.97 0.01 80);
+  --divina-blush: oklch(0.72 0.13 15);
+  --divina-accent: oklch(0.8 0.12 350);
+  --divina-shadow: oklch(0 0 0 / 30%);
+  --divina-shadow-soft: 0 4px 16px oklch(0 0 0 / 35%);
+  --divina-shadow-card: 0 2px 8px oklch(0 0 0 / 30%), 0 12px 32px oklch(0 0 0 / 35%);
+}
+@theme inline {
+  --color-divina-body: var(--divina-body);
+  --color-divina-accent: var(--divina-accent);
+  --color-divina-blush: var(--divina-blush);
+  --shadow-soft: var(--divina-shadow-soft);
+  --shadow-card-soft: var(--divina-shadow-card);
+}
+
+/* ---- Divina animations (CSS only) ---- */
+.divina, .divina * { transform-box: fill-box; transform-origin: center; }
+.divina-body { transform-origin: 50% 100%; }
+.divina-idle .divina-body, .divina-sleepy .divina-body { animation: divina-bob 3.2s ease-in-out infinite; }
+.divina-sleepy .divina-body { animation-duration: 5.5s; }
+.divina-thinking .divina-body { animation: divina-sway 2.6s ease-in-out infinite; }
+.divina-happy .divina-body { animation: divina-bounce 0.9s cubic-bezier(.3,.7,.4,1) infinite; }
+.divina-alert .divina-body { animation: divina-shake 0.5s ease-in-out 2; }
+.divina-happy .divina-ground { animation: divina-ground 0.9s ease-in-out infinite; }
+.divina-eyes { animation: divina-blink 4.5s infinite; }
+.divina-dots circle { animation: divina-dot 1.4s ease-in-out infinite; }
+.divina-dots circle:nth-child(2) { animation-delay: .2s; }
+.divina-dots circle:nth-child(3) { animation-delay: .4s; }
+.divina-alert-mark { animation: divina-pop 0.5s cubic-bezier(.3,1.6,.5,1) both; }
+.divina-zzz { animation: divina-float 3s ease-in-out infinite; }
+
+@keyframes divina-bob { 50% { transform: translateY(-3px) scale(1.01, 0.99); } }
+@keyframes divina-sway { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes divina-bounce {
+  0%, 100% { transform: translateY(0) scale(1.05, 0.93); }
+  40% { transform: translateY(-12px) scale(0.96, 1.05); }
+  70% { transform: translateY(0) scale(1.04, 0.95); }
+}
+@keyframes divina-ground { 40% { transform: scale(0.8); opacity: .6; } }
+@keyframes divina-shake { 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
+@keyframes divina-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes divina-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+@keyframes divina-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes divina-float { 50% { transform: translateY(-4px); opacity: .6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .divina *, .divina { animation: none !important; }
 }
