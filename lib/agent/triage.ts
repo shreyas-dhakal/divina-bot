@@ -148,15 +148,17 @@ async function run(mode: "incremental" | "full"): Promise<TriageResult> {
     if (failed && failed === Math.ceil(threads.length / BATCH)) throw lastErr instanceof Error ? lastErr : new Error("Triage failed");
   }
 
-  // Re-read state right before writing: keep handled items and anything changed meanwhile.
-  const fresh = (await getState()).triage?.items ?? [];
-  const merged = new Map(fresh.map((i) => [i.threadId, i]));
-  for (const n of items) {
-    const old = merged.get(n.threadId);
-    if (!old || old.status === "pending" || old.lastMessageId !== n.lastMessageId) merged.set(n.threadId, n);
-  }
-  const out = [...merged.values()].sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending") || a.priority - b.priority || b.triagedAt.localeCompare(a.triagedAt));
+  // Merge inside patchState so it is atomic against /api/actions writes.
   const lastRunAt = new Date().toISOString();
-  await patchState({ triage: { items: out, lastRunAt } });
+  let out: TriageItem[] = [];
+  await patchState((st) => {
+    const merged = new Map((st.triage?.items ?? []).map((i) => [i.threadId, i]));
+    for (const n of items) {
+      const old = merged.get(n.threadId);
+      if (!old || old.status === "pending" || old.lastMessageId !== n.lastMessageId) merged.set(n.threadId, n);
+    }
+    out = [...merged.values()].sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending") || a.priority - b.priority || b.triagedAt.localeCompare(a.triagedAt));
+    return { triage: { items: out, lastRunAt } };
+  });
   return { items: out, lastRunAt };
 }
