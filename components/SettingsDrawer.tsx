@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CheckCircle2, Loader2, Settings } from "lucide-react";
+import { CheckCircle2, ChevronRight, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+import { DivinaMini } from "@/components/DivinaLoader";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api, type SettingsInfo, type Status } from "./api";
 
@@ -67,7 +70,14 @@ export function SettingsDrawer({ status, open, onOpenChange, onChanged }: {
   const g = status?.google;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetTrigger render={<Button variant="outline" size="icon" aria-label="Settings" />}><Settings /></SheetTrigger>
+      <SheetTrigger render={<Item variant="outline" size="sm" className="w-full cursor-pointer text-left transition-colors hover:bg-accent/50" render={<button type="button" />} />}>
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><Settings className="size-4" /></div>
+        <ItemContent className="min-w-0">
+          <ItemTitle>Settings</ItemTitle>
+          <ItemDescription className="truncate">{g?.connected ? (g.email ?? "Google connected") : "Google not connected"}</ItemDescription>
+        </ItemContent>
+        <ItemActions><ChevronRight className="size-4 text-muted-foreground" /></ItemActions>
+      </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Settings</SheetTitle>
@@ -118,16 +128,16 @@ export function SettingsDrawer({ status, open, onOpenChange, onChanged }: {
             </div>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={runTest} disabled={testing || saving}>
-                {testing && <Loader2 className="animate-spin" />} Test
+                {testing && <DivinaMini />} Test
               </Button>
               <Button onClick={async () => { if (await save()) toast.success("Settings saved"); }} disabled={saving || testing}>
-                {saving && !testing && <Loader2 className="animate-spin" />} Save
+                {saving && !testing && <DivinaMini />} Save
               </Button>
             </div>
             {test && (
-              <p role="status" className={`rounded-md border p-2 text-sm ${test.ok ? "text-foreground" : "border-destructive/40 text-destructive"}`}>
-                {test.ok ? "✓ " : ""}{test.text}
-              </p>
+              <Alert variant={test.ok ? "default" : "destructive"}>
+                <AlertDescription>{test.ok ? "✓ " : ""}{test.text}</AlertDescription>
+              </Alert>
             )}
           </section>
         </div>

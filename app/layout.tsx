@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Divina",
-  description: "Your cute Gmail and Calendar assistant.",
+  description: "Your cute meeting-prep buddy for Google Calendar and Gmail.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

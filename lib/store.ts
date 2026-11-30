@@ -2,6 +2,15 @@ import { promises as fs } from "fs";
 import path from "path";
 import type { TriageItem, MeetingBrief, Digest } from "./types";
 
+export interface NewsletterLog { at: string; kind: "sent" | "skipped" | "error" | "stopped"; detail: string }
+export interface NewsletterState {
+  enabled: boolean; // kill switch: false stops the scheduler and cancels a run in progress
+  lastSentAt?: string;
+  lastScheduledDay?: string; // local date (YYYY-MM-DD) of the last scheduled send
+  running?: boolean; lastError?: string;
+  log: NewsletterLog[]; // audit trail, newest first
+}
+
 export type Provider = "openai" | "claude-cli" | "codex-cli";
 
 export interface State {
@@ -14,6 +23,7 @@ export interface State {
   triage?: { items: TriageItem[]; lastRunAt?: string };
   briefs?: { items: MeetingBrief[]; lastRunAt?: string };
   digest?: Digest;
+  newsletter?: NewsletterState;
 }
 
 const FILE = path.join(process.cwd(), ".data", "state.json");

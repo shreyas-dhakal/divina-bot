@@ -330,3 +330,30 @@ export async function markHandled(threadId: string): Promise<void> {
     userId, id: threadId, requestBody: { addLabelIds: [labelId], removeLabelIds: ["UNREAD"] },
   });
 }
+
+const crlf = (s: string) => s.replace(/\r\n|\r|\n/g, "\r\n");
+const b64 = (s: string) => (Buffer.from(s).toString("base64").match(/.{1,76}/g) ?? []).join("\r\n");
+
+/**
+ * Sends an HTML + plain-text newsletter to the connected Gmail account itself.
+ * There is deliberately no recipient parameter: the address always comes from Gmail's own profile.
+ */
+export async function sendNewsletterToSelf(p: { subject: string; html: string; text: string }): Promise<{ id: string; to: string }> {
+  const api = await getGmail();
+  const { data: profile } = await api.users.getProfile({ userId });
+  const to = profile.emailAddress;
+  if (!to || !mailboxPattern.test(to)) throw new Error("Could not determine your own Gmail address");
+  const subject = p.subject.replace(/[\r\n]+/g, " ").trim();
+  const words = `=?UTF-8?B?${Buffer.from(subject).toString("base64")}?=`;
+  const boundary = `divina-${Date.now().toString(36)}`;
+  const raw = [
+    `From: ${to}`, `To: ${to}`, `Subject: ${words}`, `Date: ${new Date().toUTCString().replace(/GMT$/, "+0000")}`,
+    "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "",
+    `--${boundary}`, 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", b64(crlf(p.text)),
+    `--${boundary}`, 'Content-Type: text/html; charset="UTF-8"', "Content-Transfer-Encoding: base64", "", b64(crlf(p.html)),
+    `--${boundary}--`, "",
+  ].join("\r\n");
+  const { data } = await api.users.messages.send({ userId, requestBody: { raw: Buffer.from(raw).toString("base64url") } });
+  if (!data.id) throw new Error("Gmail did not return a sent message ID");
+  return { id: data.id, to };
+}

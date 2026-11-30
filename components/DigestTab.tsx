@@ -17,7 +17,7 @@ function Section({ title, items, empty }: { title: string; items: string[]; empt
   );
 }
 
-export function TodayTab({ digest, loading, busy, ready, onRefresh }: {
+export function DigestTab({ digest, loading, busy, ready, onRefresh }: {
   digest: Digest | null; loading: boolean; busy: boolean; ready: boolean; onRefresh: () => void;
 }) {
   if (loading) return <div className="flex flex-col gap-3"><Skeleton className="h-24" /><Skeleton className="h-32" /></div>;

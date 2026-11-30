@@ -98,7 +98,7 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
 }
 
 /**
- * Builds briefs for meetings with other attendees in the next 48h (or one event when eventId is given).
+ * Builds briefs for timed events (solo ones included) in the next 48h (or one event when eventId is given).
  * Cached briefs are reused while the event is unchanged; an explicit eventId always regenerates.
  * Returns all briefs for upcoming meetings, soonest first. A failure on one event is skipped
  * (so others still succeed), unless eventId was requested, in which case it throws.
@@ -106,10 +106,14 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
 export async function prepareBriefs(opts: { eventId?: string } = {}, deps: Partial<PrepDeps> = {}): Promise<MeetingBrief[]> {
   const d = { ...defaultDeps, ...deps };
   const now = d.now();
-  const events = (await d.listEvents(now.toISOString(), new Date(now.getTime() + WINDOW_MS).toISOString()))
-    .filter((e) => !e.isAllDay && externals(e).length > 0)
+  const one = opts.eventId;
+  // A single requested event may be further out (or just started); the default run is the next 48h.
+  const from = one ? new Date(now.getTime() - 12 * 3600_000) : now;
+  const to = new Date(now.getTime() + (one ? 90 * 86_400_000 : WINDOW_MS));
+  const events = (await d.listEvents(from.toISOString(), to.toISOString()))
+    .filter((e) => (one ? e.id === one : !e.isAllDay))
     .sort((a, b) => a.start.localeCompare(b.start));
-  if (opts.eventId && !events.some((e) => e.id === opts.eventId)) throw new Error("Event not found among upcoming meetings with other attendees");
+  if (one && !events.length) throw new Error("Event not found");
 
   const cached = new Map(((await d.getState()).briefs?.items ?? []).map((b) => [b.eventId, b]));
   const made = await pool(events, CONCURRENCY, async (e) => {
@@ -123,7 +127,13 @@ export async function prepareBriefs(opts: { eventId?: string } = {}, deps: Parti
       return hit; // stale beats nothing
     }
   });
-  const items = made.filter((b): b is MeetingBrief => !!b);
-  await d.patchState({ briefs: { items, lastRunAt: now.toISOString() } });
+  const fresh = made.filter((b): b is MeetingBrief => !!b);
+  let items = fresh;
+  await d.patchState((st) => {
+    // Single-event runs merge into the stored briefs instead of replacing them.
+    const old = st.briefs?.items ?? [];
+    items = one ? [...fresh, ...old.filter((b) => b.eventId !== one)] : fresh;
+    return { briefs: { items, lastRunAt: now.toISOString() } };
+  });
   return items;
 }

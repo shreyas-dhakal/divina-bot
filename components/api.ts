@@ -20,3 +20,8 @@ export async function api<T>(url: string, body?: unknown): Promise<T> {
 
 export const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+
+export interface NewsletterData {
+  enabled: boolean; running?: boolean; lastSentAt?: string; lastError?: string;
+  log: { at: string; kind: "sent" | "skipped" | "error" | "stopped"; detail: string }[];
+}

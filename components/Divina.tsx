@@ -1,3 +1,5 @@
+"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type DivinaMood = "idle" | "thinking" | "happy" | "alert" | "sleepy";
@@ -8,6 +10,12 @@ export interface DivinaProps {
   size?: number;
   /** Optional speech bubble. Rendered as plain text, never as HTML. */
   bubble?: string;
+  /** Optional element (usually a Button) shown inside the speech bubble, under the text. */
+  action?: ReactNode;
+  /** Put the speech bubble under the mascot (for narrow spots like a sidebar) instead of beside her. */
+  stacked?: boolean;
+  /** Eyes follow the cursor, random fidgets, hop on click. Defaults to on for size >= 56. */
+  lively?: boolean;
   className?: string;
 }
 
@@ -100,23 +108,85 @@ function Extras({ mood }: { mood: DivinaMood }) {
   return null;
 }
 
-/** Divina, the mascot. Pure SVG + CSS (keyframes live in app/globals.css). */
-export function Divina({ mood = "idle", size = 120, bubble, className }: DivinaProps) {
+
+/** Cursor-following eyes, random idle fidgets, and a click hop. All CSS-driven; disabled by prefers-reduced-motion. */
+function useLively(enabled: boolean, fidgetOk: boolean) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [look, setLook] = useState({ x: 0, y: 0 });
+  const [fidget, setFidget] = useState<"" | "hop" | "tilt">("");
+  const [pop, setPop] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = ref.current?.getBoundingClientRect();
+        if (!r) return;
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300);
+        setLook({ x: (dx / d) * 4 * k, y: (dy / d) * 3 * k });
+      });
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => { window.removeEventListener("pointermove", onMove); cancelAnimationFrame(raf); };
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled || !fidgetOk) return;
+    let t: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      t = setTimeout(() => {
+        setFidget(Math.random() < 0.5 ? "hop" : "tilt");
+        t = setTimeout(() => { setFidget(""); schedule(); }, 900);
+      }, 5000 + Math.random() * 7000);
+    };
+    schedule();
+    return () => clearTimeout(t);
+  }, [enabled, fidgetOk]);
+
+  useEffect(() => {
+    if (!pop) return;
+    const t = setTimeout(() => setPop(false), 900);
+    return () => clearTimeout(t);
+  }, [pop]);
+
+  return { ref, look, fidget, pop, poke: () => setPop(true) };
+}
+
+function Sparkles() {
   return (
-    <div className={cn("inline-flex items-end gap-2", className)} data-mood={mood}>
+    <g className="divina-sparkles" fill="var(--divina-accent)">
+      {[[18, 22], [104, 30], [96, 96], [24, 92]].map(([x, y], i) => (
+        <path key={i} className="divina-sparkle" style={{ animationDelay: `${i * 0.08}s` }} d={`M${x} ${y - 7} q1.5 5.5 7 7 q-5.5 1.5 -7 7 q-1.5 -5.5 -7 -7 q5.5 -1.5 7 -7z`} />
+      ))}
+    </g>
+  );
+}
+
+/** Divina, the mascot. Pure SVG + CSS (keyframes live in app/globals.css). */
+export function Divina({ mood = "idle", size = 120, bubble, action, stacked, lively, className }: DivinaProps) {
+  const on = lively ?? size >= 56;
+  const { ref, look, fidget, pop, poke } = useLively(on, mood === "idle" || mood === "happy");
+  const tracks = on && (mood === "idle" || mood === "alert" || mood === "thinking");
+  return (
+    <div className={cn(stacked ? "flex flex-col items-center gap-3" : "inline-flex items-end gap-2", className)} data-mood={mood}>
       <svg
+        ref={ref}
         viewBox="0 0 120 120"
         width={size}
         height={size}
         role="img"
         aria-label={`Divina is ${mood}`}
-        className={cn("divina shrink-0 overflow-visible", `divina-${mood}`)}
+        onClick={on ? poke : undefined}
+        className={cn("divina shrink-0 overflow-visible", `divina-${mood}`, on && "divina-lively cursor-pointer", fidget && `divina-fidget-${fidget}`, pop && "divina-clicked")}
       >
         <ellipse cx={60} cy={110} rx={30} ry={5} fill="var(--divina-shadow)" className="divina-ground" />
         <g className="divina-body">
           {/* antenna + bow-bulb */}
           <path d="M60 26 q-2 -10 6 -15" {...stroke} />
-          <circle cx={67} cy={9} r={5} fill="var(--divina-accent)" stroke="var(--divina-ink)" strokeWidth={3} />
+          <circle cx={67} cy={9} r={5} fill="var(--divina-accent)" stroke="var(--divina-ink)" strokeWidth={3} className="divina-bulb" />
           {/* ears */}
           <circle cx={22} cy={64} r={7} fill="var(--divina-body-shade)" stroke="var(--divina-ink)" strokeWidth={3} />
           <circle cx={98} cy={64} r={7} fill="var(--divina-body-shade)" stroke="var(--divina-ink)" strokeWidth={3} />
@@ -131,18 +201,26 @@ export function Divina({ mood = "idle", size = 120, bubble, className }: DivinaP
           <path d="M30 44 q6 -9 16 -12" {...stroke} stroke="var(--divina-eye-white)" strokeWidth={4} opacity={0.8} />
           <ellipse cx={33} cy={75} rx={7} ry={4.5} fill="var(--divina-blush)" opacity={0.8} />
           <ellipse cx={87} cy={75} rx={7} ry={4.5} fill="var(--divina-blush)" opacity={0.8} />
-          <Eyes mood={mood} />
+          <g className="divina-look" style={tracks ? { transform: `translate(${look.x}px, ${look.y}px)` } : undefined}>
+            <Eyes mood={mood} />
+          </g>
           <Mouth mood={mood} />
         </g>
         <Extras mood={mood} />
+        {pop && <Sparkles />}
       </svg>
-      {bubble && (
-        <p
+      {(bubble || action) && (
+        <div
           role="status"
-          className="relative mb-[12%] max-w-xs rounded-2xl rounded-bl-sm border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-[var(--divina-shadow-soft)]"
+          className={cn(
+            "relative flex max-w-sm flex-col items-start gap-3 rounded-2xl border bg-popover px-4 py-3 text-sm leading-relaxed text-popover-foreground shadow-[var(--divina-shadow-soft)]",
+            stacked ? "w-full" : "mb-[12%] rounded-bl-sm",
+          )}
         >
-          {bubble}
-        </p>
+          {stacked && <span aria-hidden className="absolute -top-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 border-t border-l bg-popover" />}
+          {bubble && <p>{bubble}</p>}
+          {action}
+        </div>
       )}
     </div>
   );

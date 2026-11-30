@@ -30,6 +30,7 @@ export interface MeetingProposal {
   attendees: string[]; // emails
   description?: string; addMeet: boolean;
 }
+
 export interface TriageItem {
   threadId: string; lastMessageId: string; subject: string; from: Person;
   category: TriageCategory; priority: 1 | 2 | 3; // 1 = urgent
