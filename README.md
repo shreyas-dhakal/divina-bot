@@ -4,6 +4,8 @@
 
 Built for the Agentware 2026 hackathon (track: Inbox & Calendar). MIT licensed.
 
+**Demo video:** https://youtu.be/2lGGjiT6MCU
+
 ## What she does
 
 - **Autopilot newsletter.** Once a day she triages new mail, preps your upcoming meetings, writes a digest, and emails it to *you only*.
