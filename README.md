@@ -1,14 +1,71 @@
 # Divina
 
-Divina is a local-first inbox and calendar agent (Hackathon track: Inbox & Calendar). It triages your Gmail, drafts replies, proposes meeting times from your free slots, and sends the reply and books the event only when you approve. It also writes a daily digest and per-meeting briefs. See [AGENT.md](AGENT.md) and [SAFETY.md](SAFETY.md). MIT licensed.
+**An autonomous inbox and calendar agent.** Every day at 6pm, Divina reads your Gmail and Google Calendar, researches the people you're meeting, writes a prep brief for each meeting, and emails you a briefing newsletter. No clicks needed.
 
-## Quick start
-1. `npm install`
-2. Follow **Google setup** below and fill `.env.local`.
-3. `npm run dev`, open http://localhost:3000, connect Google, then pick an AI provider in Settings (OpenAI key, `claude` CLI, or `codex` CLI).
-4. Open the **Autopilot** tab and press **Start autopilot**: every day at 6pm (local time; set `NEWSLETTER_HOUR` to change) Divina reads your mail and calendar on her own and emails you a briefing newsletter, only to you. **Send one now** sends one immediately; **Stop** is the kill switch. The dev server must be running at that time. Or open the **Inbox** tab, click **Check inbox**, then Approve or Dismiss each item.
+Built for the Agentware 2026 hackathon (track: Inbox & Calendar). MIT licensed.
 
-Cost: one LLM call per brief plus one per attendee profile. No mock mode; it reads the real account you connect, so use a test Google account.
+## What she does
+
+- **Autopilot newsletter.** Once a day she triages new mail, preps your upcoming meetings, writes a digest, and emails it to *you only*.
+- **Meeting prep.** For any event (solo ones too): purpose, agenda, talking points, open items, related email threads, and a profile of each attendee from your email history and a public web search.
+- **Inbox triage.** She classifies mail, drafts replies, and proposes meeting times from your free slots. Replies are sent and events booked **only when you click Approve**.
+- **Safe by design.** Autopilot can only email your own address, has a Stop button, and logs everything. See [SAFETY.md](SAFETY.md).
+
+More detail: [AGENT.md](AGENT.md) (models, tools, how it runs) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Setup (about 10 minutes)
+
+You need **Node.js 20+**, a Google account, and one AI provider: an OpenAI API key, the `claude` CLI, or the `codex` CLI.
+
+1. **Install**
+   ```bash
+   git clone https://github.com/shreyas-dhakal/divina-bot.git
+   cd divina-bot
+   npm install
+   ```
+2. **Create a Google OAuth client** by following [Google setup](#google-setup) below. Use a test Google account, because Divina reads and sends from the account you connect.
+3. **Add your keys**
+   ```bash
+   cp .env.example .env.local
+   ```
+   Fill in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Keep `.env.local` private; it is gitignored.
+4. **Run**
+   ```bash
+   npm run dev
+   ```
+   Open <http://localhost:3000>.
+5. **Connect**: open Settings, click **Connect Google**, then choose your AI provider and press Test.
+6. **Turn on autopilot**: go to the **Autopilot** tab and press **Start autopilot**. Press **Send one now** to get a newsletter immediately.
+
+Cost: roughly one LLM call per meeting brief, one per attendee profile, and a few per inbox triage. There is no mock mode; it reads the real account you connect.
+
+### Options (`.env.local`)
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | required | Your Google OAuth client |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:3000/api/auth/google/callback` | Must match the URI in Google Cloud |
+| `NEWSLETTER_HOUR` | `18` | Local hour the daily newsletter is sent |
+| `NEWSLETTER_INTERVAL_MIN` | `15` | How often the timer checks (minimum 5) |
+
+The dev server must be running at the send time. State and tokens are stored locally in `.data/state.json`.
+
+## Using it
+
+| Tab | What it does |
+| --- | --- |
+| Autopilot | Start or stop the daily newsletter, send one now, watch the live log |
+| Agenda | Your calendar; open **Meeting prep** on any event |
+| Inbox | Triaged mail with drafts; Approve or Dismiss |
+| Digest | Today's summary |
+| Meeting prep | Briefs for the next 48 hours |
+
+## Development
+
+```bash
+npm run lint
+npm run build
+```
 
 ## Google setup
 
